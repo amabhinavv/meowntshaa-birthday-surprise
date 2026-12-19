@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffc5df">
+  <title>Happy Birthday Meowntshaa! 🎀</title>
+  <style>
+    :root { --pink:#d65c98; --deep:#8d426b; --cream:#fff8fc; }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; overflow:hidden;
+      font-family:"Trebuchet MS",system-ui,sans-serif;
+      color:var(--deep);
+      background:linear-gradient(135deg,#ffe2ef,#f8d9ff 55%,#fff0f5);
+      display:grid; place-items:center;
+    }
+    .glow {
+      position:fixed; width:420px; height:420px; border-radius:50%;
+      background:#fff9; filter:blur(55px); top:-150px; left:50%;
+      transform:translateX(-50%); pointer-events:none;
+    }
+    .card {
+      position:relative; z-index:3; width:min(92vw,520px);
+      padding:24px 22px 28px; text-align:center;
+      border:2px solid #fff; background:#ffffffbd;
+      backdrop-filter:blur(12px); border-radius:32px;
+      box-shadow:0 18px 60px #d78ab344;
+      animation:pop .9s ease both;
+    }
+    h1 {
+      font-size:clamp(27px,7vw,42px); margin:5px 0;
+      color:var(--pink); text-shadow:2px 3px #ffe0ed;
+    }
+    .sub { margin:0 0 4px; color:#a45c83 }
+    .stage { height:230px; display:flex; align-items:center; justify-content:center; position:relative }
+    .cat {
+      font-size:125px; line-height:1;
+      filter:drop-shadow(0 10px 8px #d78ab344);
+      animation:catBob 2s ease-in-out infinite;
+      transform-origin:bottom center; cursor:pointer;
+    }
+    .cat.enter { animation:enter 1.3s cubic-bezier(.2,.8,.2,1) both,catBob 2s 1.3s ease-in-out infinite }
+    .bow {
+      position:absolute; top:27px; left:calc(50% + 28px);
+      font-size:42px; transform:rotate(15deg);
+      animation:catBob 2s ease-in-out infinite;
+    }
+    .bubble {
+      position:absolute; top:10px; right:2%; background:white;
+      border:2px solid #ffc1dc; border-radius:20px;
+      padding:9px 13px; font-size:14px; font-weight:bold;
+      transform:rotate(4deg); box-shadow:0 5px 15px #d78ab322;
+    }
+    .message {
+      min-height:58px; display:grid; place-items:center;
+      font-size:clamp(19px,5vw,25px); font-weight:bold;
+      color:#cb4f8e; margin:4px 0 12px;
+      transition:.25s;
+    }
+    .message.pop { animation:textPop .35s ease }
+    button {
+      border:0; border-radius:30px; padding:14px 24px;
+      background:linear-gradient(90deg,#ff91bd,#d99aff);
+      color:white; font-size:16px; font-weight:bold;
+      cursor:pointer; box-shadow:0 7px 18px #d78ab355;
+      transition:.2s;
+    }
+    button:hover { transform:translateY(-3px) scale(1.03) }
+    .tiny { font-size:12px; color:#b77a9c; margin:14px 0 0 }
+    .float { position:fixed; bottom:-35px; z-index:1; pointer-events:none; animation:rise linear forwards }
+    #confetti { position:fixed; inset:0; z-index:2; pointer-events:none }
+    .shake { animation:shake .55s ease }
+    @keyframes catBob { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-12px) rotate(3deg)} }
+    @keyframes enter { from{transform:translateX(-130vw) rotate(-25deg);opacity:0} to{transform:translateX(0) rotate(0);opacity:1} }
+    @keyframes pop { from{opacity:0;transform:scale(.85) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    @keyframes textPop { 50%{transform:scale(1.08) rotate(-1deg)} }
+    @keyframes rise { to{transform:translateY(-110vh) rotate(35deg);opacity:0} }
+    @keyframes shake { 20%,60%{transform:translateX(-8px) rotate(-2deg)} 40%,80%{transform:translateX(8px) rotate(2deg)} }
+    @media(max-height:650px) {
+      .card { padding:14px 18px 18px }
+      .stage { height:175px }
+      .cat { font-size:98px }
+      .bow { top:14px }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="glow"></div>
+  <main class="card" id="card">
+    <p class="sub">A tiny magical surprise just for you ♡</p>
+    <h1>HAPPY BIRTHDAY! 🎂</h1>
+    <div class="stage">
+      <div class="bubble">meowww! 💗</div>
+      <div class="cat enter" id="cat" title="Tap the kitty">🐱</div>
+      <div class="bow">🎀</div>
+    </div>
+    <div class="message" id="message">Happyyyy Bdayyy Meowntshaa!! 💕</div>
+    <button id="surprise">Unwrap the surprise ✨</button>
+    <p class="tiny">made with lots of purrs &amp; love ฅ^•ﻌ•^ฅ</p>
+  </main>
+  <script>
+    const messages = [
+      "Happyyyy Bdayyy Meowntshaa!! 💕",
+      "You deserve a whole galaxy of happiness 🌟",
+      "Official birthday cutie unlocked! 🎀",
+      "One more wish: endless smiles &amp; cake! 🎂",
+      "Stay magical, stay adorable, stay you! 💖"
+    ];
+    let i = 0;
+    const cat = document.getElementById("cat");
+    const message = document.getElementById("message");
+    const card = document.getElementById("card");
+    const btn = document.getElementById("surprise");
+
+    function floatBurst(count) {
+      for (let j = 0; j < count; j++) {
+        const el = document.createElement("span");
+        el.className = "float";
+        el.textContent = ["💗","💕","✨","🌸","🐾","🎀","🎈"][Math.floor(Math.random()*7)];
+        el.style.left = Math.random()*100 + "vw";
+        el.style.fontSize = (18 + Math.random()*24) + "px";
+        el.style.animationDuration = (3 + Math.random()*3) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6500);
+      }
+    }
+
+    function celebrate() {
+      floatBurst(24);
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+      message.classList.remove("pop");
+      void message.offsetWidth;
+      message.classList.add("pop");
+    }
+
+    btn.addEventListener("click", () => {
+      i = (i + 1) % messages.length;
+      message.innerHTML = messages[i];
+      cat.textContent = i % 2 ? "😻" : "🐱";
+      btn.textContent = i === messages.length - 1 ? "One more surprise! 💞" : "Tap again for more 🐾";
+      celebrate();
+      confettiBurst();
+    });
+
+    cat.addEventListener("click", () => {
+      cat.textContent = cat.textContent === "🐱" ? "😻" : "🐱";
+      celebrate();
+    });
+
+    setInterval(() => {
+      const el = document.createElement("span");
+      el.className = "float";
+      el.textContent = ["💗","✨","🌸","🎀"][Math.floor(Math.random()*4)];
+      el.style.left = Math.random()*100 + "vw";
+      el.style.fontSize = (15 + Math.random()*17) + "px";
+      el.style.animationDuration = (5 + Math.random()*4) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 9500);
+    }, 900);
+
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let pieces = [];
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight }
+    addEventListener("resize", resize);
+    resize();
+    function confettiBurst() {
+      for (let n = 0; n < 100; n++) {
+        pieces.push({
+          x: innerWidth/2, y: innerHeight/2,
+          vx: (Math.random()-0.5)*12, vy: (Math.random()-0.9)*12,
+          size: 5+Math.random()*8,
+          color:["#ff91bd","#d99aff","#fff27a","#7ddcb7","#8bbdff"][Math.floor(Math.random()*5)],
+          life: 70+Math.random()*40
+        });
+      }
+      requestAnimationFrame(draw);
+    }
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces = pieces.filter(p => p.life-- > 0);
+      for (const p of pieces) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.vx *= 0.99;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.life*.12);
+        ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6); ctx.restore();
+      }
+      if (pieces.length) requestAnimationFrame(draw);
+    }
+  </script>
+</body>
+</html>
